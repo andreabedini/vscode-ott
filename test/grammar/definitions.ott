@@ -1,0 +1,47 @@
+% SYNTAX TEST "source.ott" "definitions and functions"
+defns
+% <----- keyword.other.ott
+Jop :: '' ::=
+% <--- entity.name.type.ott
+defn
+% <---- keyword.other.ott
+t1 --> t2 :: :: reduce :: red_ {{ com reduces }} by
+% <-- meta.judgement.form.ott
+%  ^^^ meta.judgement.form.ott
+%               ^^^^^^ entity.name.function.judgement.ott
+%                         ^^^^ entity.name.namespace.prefix.ott
+%                                     ^^^^^^^ comment.block.documentation.ott
+%                                                ^^ keyword.other.ott
+
+  t1 --> t1' % not a comment
+%            ^ - comment
+  -------- S :: ctx
+% ^^^^^^^^ punctuation.separator.rule.ott
+%          ^ entity.other.attribute-name.category.ott
+%               ^^^ entity.name.function.rule.ott
+  ( %prim t1 ) --> t2
+%   ^^^^^ - comment
+  % a comment line
+% ^^^^^^^^^^^^^^^^ comment.line.percentage.ott
+
+{{ com
+%  ^^^ entity.name.tag.hom.ott
+A comment block with [[t1]].
+% <--------- comment.block.documentation.ott
+%                      ^^ meta.embedded.term.ott
+}}
+funs
+% <---- keyword.other.ott
+Fv ::=
+% <-- entity.name.namespace.ott
+fun
+% <--- keyword.other.ott
+fv ( t ) :: vars :: fv by
+% <-- meta.function.form.ott
+%           ^^^^ entity.name.type.ott
+%                   ^^ entity.name.function.ott
+
+fv ( x ) === x % not a comment
+%              ^ - comment
+grammar
+% <------- keyword.other.ott

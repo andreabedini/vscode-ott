@@ -1,0 +1,107 @@
+{
+  "name": "ott",
+  "displayName": "Ott",
+  "description": "Ott specifications in VS Code: highlighting, diagnostics, navigation and rename, with haskott's language server",
+  "version": "0.1.0",
+  "publisher": "andreabedini",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andreabedini/vscode-ott"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "ott",
+    "semantics",
+    "haskott"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "ott",
+        "aliases": [
+          "Ott",
+          "ott"
+        ],
+        "extensions": [
+          ".ott"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ott",
+        "scopeName": "source.ott",
+        "path": "./syntaxes/ott.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Ott",
+      "properties": {
+        "ott.server.path": {
+          "type": "string",
+          "default": "haskott",
+          "description": "The haskott executable: a name looked up on PATH, or a path."
+        },
+        "ott.server.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "lsp"
+          ],
+          "description": "The arguments that start haskott's language server."
+        },
+        "ott.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Log the messages between VS Code and the language server."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "ott.restartServer",
+        "title": "Restart Language Server",
+        "category": "Ott"
+      }
+    ],
+    "configurationDefaults": {
+      "[ott]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/extension.js --sourcemap",
+    "check": "tsc --noEmit",
+    "test": "npm run check && npm run test:grammar",
+    "test:grammar": "vscode-tmgrammar-test --grammar syntaxes/ott.tmLanguage.json 'test/grammar/*.ott'",
+    "package": "npm run build -- --minify && vsce package",
+    "vscode:prepublish": "npm run build -- --minify"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^10.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.91.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}

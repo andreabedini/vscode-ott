@@ -1,0 +1,12 @@
+% SYNTAX TEST "source.ott" "comments"
+% a line comment
+% <---------------- comment.line.percentage.ott
+>> outer >> inner << % a percent hides <<
+% <-- comment.block.ott
+%                                ^^^^^ comment.block.ott
+still a comment <<
+% <----- comment.block.ott
+metavar y ::= {{ tex y % not a comment >> neither }}
+% <------- keyword.other.ott
+%                      ^ string.unquoted.hom.ott
+%                                      ^^ - comment

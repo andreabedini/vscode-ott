@@ -1,0 +1,518 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Ott",
+  "scopeName": "source.ott",
+  "fileTypes": [
+    "ott"
+  ],
+  "comment": "Ott's metalanguage, following haskott's GRAMMAR.md as closely as regions allow: production elements, homs, binding specifications and definition bodies are regions standing in for Ott's lexer modes. Symbolic terms are left to the language server's semantic tokens.",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#definitions"
+    },
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#homs"
+    },
+    {
+      "include": "#bindspecs"
+    },
+    {
+      "include": "#metavar"
+    },
+    {
+      "include": "#rule-head"
+    },
+    {
+      "include": "#production"
+    },
+    {
+      "include": "#production-tail"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "line-comment": {
+      "name": "comment.line.percentage.ott",
+      "match": "%.*$"
+    },
+    "block-comment": {
+      "comment": "Block comments nest, and a % hides the rest of its line (§2.10).",
+      "name": "comment.block.ott",
+      "begin": ">>",
+      "end": "<<",
+      "patterns": [
+        {
+          "match": "%.*$"
+        },
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.other.ott",
+          "match": "(?<![A-Za-z0-9_'])(metavar|indexvar|grammar|defns|defn|funs|fun|subrules|contextrules|substitutions|freevars|embed|parsing|homs|begincoqsection|endcoqsection|coqvariable)(?![A-Za-z0-9_'])"
+        },
+        {
+          "name": "keyword.operator.word.ott",
+          "match": "(?<![A-Za-z0-9_'])(single|multiple|left|right|non)(?![A-Za-z0-9_'])"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "keyword.operator.definition.ott",
+          "match": "::=|<::|_::|<="
+        },
+        {
+          "name": "punctuation.separator.ott",
+          "match": "::|\\||,"
+        }
+      ]
+    },
+    "metavar": {
+      "begin": "(?<![A-Za-z0-9_'])(metavar|indexvar)(?![A-Za-z0-9_'])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.ott"
+        }
+      },
+      "end": "::=",
+      "endCaptures": {
+        "0": {
+          "name": "keyword.operator.definition.ott"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#homs"
+        },
+        {
+          "name": "variable.parameter.metavariable.ott",
+          "match": "[A-Za-z0-9_']+"
+        },
+        {
+          "name": "punctuation.separator.ott",
+          "match": ","
+        }
+      ]
+    },
+    "rule-head": {
+      "comment": "names :: prefix ::= for a grammar rule, and name :: prefix ::= for a group of definitions.",
+      "match": "^\\s*([A-Za-z0-9_']+(?:\\s*,\\s*[A-Za-z0-9_']+)*)\\s*(::)\\s*([A-Za-z0-9_']*)\\s*(::=)",
+      "captures": {
+        "1": {
+          "name": "entity.name.type.ott"
+        },
+        "2": {
+          "name": "punctuation.separator.ott"
+        },
+        "3": {
+          "name": "entity.name.namespace.prefix.ott"
+        },
+        "4": {
+          "name": "keyword.operator.definition.ott"
+        }
+      }
+    },
+    "production": {
+      "begin": "\\|",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.separator.ott"
+        }
+      },
+      "end": "(?<=\\s)(?=::(?:\\s|$))",
+      "contentName": "meta.production.elements.ott",
+      "patterns": [
+        {
+          "include": "#elements"
+        }
+      ]
+    },
+    "production-tail": {
+      "comment": ":: categories :: name, after the elements of a production.",
+      "match": "(::)\\s*((?:[A-Za-z0-9_']+\\s+)*)(::)\\s*([A-Za-z0-9_']+)",
+      "captures": {
+        "1": {
+          "name": "punctuation.separator.ott"
+        },
+        "2": {
+          "name": "entity.other.attribute-name.category.ott"
+        },
+        "3": {
+          "name": "punctuation.separator.ott"
+        },
+        "4": {
+          "name": "entity.name.function.production.ott"
+        }
+      }
+    },
+    "elements": {
+      "comment": "Whitespace-separated strings (§2.5); the special tokens only when they are the whole string.",
+      "patterns": [
+        {
+          "name": "string.quoted.single.ott",
+          "match": "(?<=\\s|^)'\\S*'(?=\\s|$)"
+        },
+        {
+          "name": "keyword.operator.list.ott",
+          "match": "(?<=\\s|^)(?:\\.{2,4}|</|//|/>|IN)(?=\\s|$)"
+        }
+      ]
+    },
+    "homs": {
+      "patterns": [
+        {
+          "include": "#hom-com"
+        },
+        {
+          "include": "#hom-star"
+        },
+        {
+          "include": "#hom"
+        }
+      ]
+    },
+    "hom-com": {
+      "begin": "(\\{\\{)\\s*(com)(?=\\s|\\}\\})",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.section.embedded.begin.ott"
+        },
+        "2": {
+          "name": "entity.name.tag.hom.ott"
+        }
+      },
+      "end": "\\}\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.ott"
+        }
+      },
+      "contentName": "comment.block.documentation.ott",
+      "patterns": [
+        {
+          "include": "#quotation"
+        }
+      ]
+    },
+    "hom-star": {
+      "begin": "(\\{\\{\\*)\\s*([^\\s\\[\\]{}.*]+)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.section.embedded.begin.ott"
+        },
+        "2": {
+          "name": "entity.name.tag.hom.ott"
+        }
+      },
+      "end": "\\*\\}\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.ott"
+        }
+      },
+      "contentName": "string.unquoted.hom.ott",
+      "patterns": [
+        {
+          "include": "#quotation"
+        }
+      ]
+    },
+    "hom": {
+      "begin": "(\\{\\{)\\s*([^\\s\\[\\]{}.]+)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.section.embedded.begin.ott"
+        },
+        "2": {
+          "name": "entity.name.tag.hom.ott"
+        }
+      },
+      "end": "\\}\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.ott"
+        }
+      },
+      "contentName": "string.unquoted.hom.ott",
+      "patterns": [
+        {
+          "include": "#quotation"
+        }
+      ]
+    },
+    "quotation": {
+      "begin": "\\[\\[",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.ott"
+        }
+      },
+      "end": "\\]\\]",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.ott"
+        }
+      },
+      "contentName": "meta.embedded.term.ott"
+    },
+    "bindspecs": {
+      "begin": "\\(\\+",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.bindspec.begin.ott"
+        }
+      },
+      "end": "\\+\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.bindspec.end.ott"
+        }
+      },
+      "name": "meta.bindspec.ott",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "name": "keyword.operator.word.ott",
+          "match": "(?<![A-Za-z0-9_'])(bind|in|names|distinctnames|union|IN)(?![A-Za-z0-9_'])"
+        },
+        {
+          "name": "keyword.operator.ott",
+          "match": "=|#|\\.{2,4}|</|//|/>"
+        },
+        {
+          "name": "constant.language.empty.ott",
+          "match": "\\{\\}"
+        }
+      ]
+    },
+    "definitions": {
+      "begin": "^\\s*(defns)(?![A-Za-z0-9_'])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.ott"
+        }
+      },
+      "end": "(?=^\\s*(?:grammar|embed|homs|metavar|indexvar|subrules|contextrules|substitutions|freevars|parsing|defns|begincoqsection|endcoqsection|coqvariable|funs)(?![A-Za-z0-9_']))",
+      "patterns": [
+        {
+          "include": "#definition"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#rule-head"
+        },
+        {
+          "include": "#homs"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "definition": {
+      "begin": "^\\s*(defn)(?![A-Za-z0-9_'])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.ott"
+        }
+      },
+      "end": "(?=^\\s*(?:grammar|embed|homs|metavar|indexvar|subrules|contextrules|substitutions|freevars|parsing|defns|begincoqsection|endcoqsection|coqvariable|funs|defn|fun)(?![A-Za-z0-9_']))",
+      "name": "meta.definition.ott",
+      "patterns": [
+        {
+          "comment": "The judgement form, up to the first bare ::.",
+          "begin": "\\G",
+          "end": "(?<=\\s)(?=::(?:\\s|$))",
+          "contentName": "meta.judgement.form.ott",
+          "patterns": [
+            {
+              "include": "#elements"
+            }
+          ]
+        },
+        {
+          "comment": ":: categories :: name :: prefix",
+          "match": "(::)\\s*((?:[A-Za-z0-9_']+\\s+)*)(::)\\s*([A-Za-z0-9_']+)\\s*(::)\\s*([A-Za-z0-9_']*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.ott"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.category.ott"
+            },
+            "3": {
+              "name": "punctuation.separator.ott"
+            },
+            "4": {
+              "name": "entity.name.function.judgement.ott"
+            },
+            "5": {
+              "name": "punctuation.separator.ott"
+            },
+            "6": {
+              "name": "entity.name.namespace.prefix.ott"
+            }
+          }
+        },
+        {
+          "include": "#body"
+        }
+      ]
+    },
+    "functions": {
+      "begin": "^\\s*(funs)(?![A-Za-z0-9_'])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.ott"
+        }
+      },
+      "end": "(?=^\\s*(?:grammar|embed|homs|metavar|indexvar|subrules|contextrules|substitutions|freevars|parsing|defns|begincoqsection|endcoqsection|coqvariable|funs)(?![A-Za-z0-9_']))",
+      "patterns": [
+        {
+          "include": "#function"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "^\\s*([A-Za-z0-9_']+)\\s*(::=)",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.ott"
+            },
+            "2": {
+              "name": "keyword.operator.definition.ott"
+            }
+          }
+        },
+        {
+          "include": "#homs"
+        }
+      ]
+    },
+    "function": {
+      "begin": "^\\s*(fun)(?![A-Za-z0-9_'])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.ott"
+        }
+      },
+      "end": "(?=^\\s*(?:grammar|embed|homs|metavar|indexvar|subrules|contextrules|substitutions|freevars|parsing|defns|begincoqsection|endcoqsection|coqvariable|funs|defn|fun)(?![A-Za-z0-9_']))",
+      "name": "meta.function.ott",
+      "patterns": [
+        {
+          "comment": "The function's form, up to the first bare ::.",
+          "begin": "\\G",
+          "end": "(?<=\\s)(?=::(?:\\s|$))",
+          "contentName": "meta.function.form.ott",
+          "patterns": [
+            {
+              "include": "#elements"
+            }
+          ]
+        },
+        {
+          "comment": ":: result :: name",
+          "match": "(::)\\s*([A-Za-z0-9_']+)\\s*(::)\\s*([A-Za-z0-9_']+)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.ott"
+            },
+            "2": {
+              "name": "entity.name.type.ott"
+            },
+            "3": {
+              "name": "punctuation.separator.ott"
+            },
+            "4": {
+              "name": "entity.name.function.ott"
+            }
+          }
+        },
+        {
+          "include": "#body"
+        }
+      ]
+    },
+    "body": {
+      "comment": "A definition or function body (§4): % only at the start of a line is a comment, >> only alone on its line opens one, and the rule lines are symbolic terms, left to semantic tokens.",
+      "patterns": [
+        {
+          "name": "keyword.other.ott",
+          "match": "(?<![A-Za-z0-9_'])by\\s*$"
+        },
+        {
+          "name": "comment.line.percentage.ott",
+          "match": "^\\s*%.*$"
+        },
+        {
+          "name": "comment.block.ott",
+          "begin": "^\\s*>>\\s*$",
+          "end": "<<",
+          "patterns": [
+            {
+              "match": "%.*$"
+            },
+            {
+              "include": "#block-comment"
+            }
+          ]
+        },
+        {
+          "match": "^\\s*(-{4,})\\s*((?:[A-Za-z0-9_']+\\s+)*)(::)\\s*([A-Za-z0-9_']+)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.rule.ott"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.category.ott"
+            },
+            "3": {
+              "name": "punctuation.separator.ott"
+            },
+            "4": {
+              "name": "entity.name.function.rule.ott"
+            }
+          }
+        },
+        {
+          "include": "#homs"
+        }
+      ]
+    }
+  }
+}

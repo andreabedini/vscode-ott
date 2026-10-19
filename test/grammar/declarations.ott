@@ -1,0 +1,41 @@
+% SYNTAX TEST "source.ott" "declarations, rules and productions"
+metavar termvar, x ::= {{ com term variable }}
+% <------- keyword.other.ott
+%       ^^^^^^^ variable.parameter.metavariable.ott
+%                ^ variable.parameter.metavariable.ott
+%                  ^^^ keyword.operator.definition.ott
+%                      ^^ punctuation.section.embedded.begin.ott
+%                         ^^^ entity.name.tag.hom.ott
+%                             ^^^^ comment.block.documentation.ott
+indexvar i ::= {{ tex \mathit{[[i]]} }}
+% <-------- keyword.other.ott
+%                 ^^^ entity.name.tag.hom.ott
+%                     ^^^^^^^ string.unquoted.hom.ott
+%                             ^^ punctuation.section.embedded.begin.ott
+%                               ^ meta.embedded.term.ott
+grammar
+% <------- keyword.other.ott
+term, t :: 't_' ::=
+% <---- entity.name.type.ott
+%          ^^^^ entity.name.namespace.prefix.ott
+%               ^^^ keyword.operator.definition.ott
+  | \ x . t :: S :: lam (+ bind x in t +)
+% ^ punctuation.separator.ott
+%   ^ meta.production.elements.ott
+%           ^^ punctuation.separator.ott
+%              ^ entity.other.attribute-name.category.ott
+%                   ^^^ entity.name.function.production.ott
+%                       ^^ punctuation.section.bindspec.begin.ott
+%                          ^^^^ keyword.operator.word.ott
+%                                 ^^ keyword.operator.word.ott
+  | % 'in' x1 .. xn {{ :: :: in_
+%   ^ meta.production.elements.ott
+%   ^ - comment
+%     ^^^^ string.quoted.single.ott
+%             ^^ keyword.operator.list.ott
+%                   ^^ - punctuation.section.embedded.begin.ott
+%                            ^^^ entity.name.function.production.ott
+parsing
+% <------- keyword.other.ott
+  t_app left t_app
+%       ^^^^ keyword.operator.word.ott
